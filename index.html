@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>HFZ Project</title>
   <style>
     :root {
@@ -618,8 +621,8 @@
     </div>
   
     <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
-      <a href="https://www.youtube.com/channel/UCWSVGmhtDNg2pTW6B6MwOrg" target="_blank" class="channel-button">Visit My Channel</a>
-      <a href="https://colab.research.google.com/drive/18CsQe_nq7pVGtbYHuodvsng1JBA6a8SK?authuser=1#scrollTo=BsfWbupqYJHJ" target="_blank" class="channel-button">AI Video Translation</a>
+      <a href="https://www.youtube.com/channel/UCWSVGmhtDNg2pTW6B6MwOrg" target="_blank" rel="noopener noreferrer" class="channel-button">Visit My Channel</a>
+      <a href="https://colab.research.google.com/drive/18CsQe_nq7pVGtbYHuodvsng1JBA6a8SK?authuser=1#scrollTo=BsfWbupqYJHJ" target="_blank" rel="noopener noreferrer" class="channel-button">AI Video Translation</a>
     </div>
   </div>
   
@@ -671,16 +674,16 @@
   <div id="tictactoe-modal" data-game="tictactoe">
     <div class="panel-header">
       <h3 class="panel-title">Tic Tac Toe</h3>
-      <button class="close-btn" id="close-modal">×</button>
+      <button class="close-btn" id="close-tictactoe-modal">×</button>
     </div>
-    <div id="game-canvas-container">
+    <div id="tictactoe-canvas-container">
       <div id="tictactoe-board"></div>
     </div>
-    <div id="game-controls">
+    <div id="tictactoe-controls">
       <div>
         <button class="game-btn" id="tictactoe-reset-btn">New Game</button>
       </div>
-      <div id="game-score">Player: 0 | Bot: 0</div>
+      <div id="tictactoe-score">Player: 0 | Bot: 0</div>
     </div>
   </div>
   
@@ -704,7 +707,7 @@
     let currentWordIndex = 0;
     
     function revealWord(word) {
-      textContainer.innerHTML = '';
+      textContainer.textContent = '';
       const spans = [];
       
       for (let i = 0; i < word.length; i++) {
@@ -780,7 +783,8 @@
     const tictactoeModal = document.getElementById('tictactoe-modal');
     const overlay = document.getElementById('overlay');
     const closeSelectionPanel = document.getElementById('close-selection-panel');
-    const closeModalButtons = document.querySelectorAll('#close-modal');
+    const closeSnakeModal = document.getElementById('close-modal');
+    const closeTictactoeModal = document.getElementById('close-tictactoe-modal');
 
     gameButton.addEventListener('click', () => {
       gameSelectionPanel.classList.add('active');
@@ -792,13 +796,15 @@
       overlay.style.display = 'none';
     });
 
-    closeModalButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        gameModal.classList.remove('active');
-        tictactoeModal.classList.remove('active');
-        overlay.style.display = 'none';
-        stopSnakeGame();
-      });
+    closeSnakeModal.addEventListener('click', () => {
+      gameModal.classList.remove('active');
+      overlay.style.display = 'none';
+      stopSnakeGame();
+    });
+
+    closeTictactoeModal.addEventListener('click', () => {
+      tictactoeModal.classList.remove('active');
+      overlay.style.display = 'none';
     });
 
     overlay.addEventListener('click', () => {
@@ -1012,7 +1018,7 @@
 
     const tictactoeBoard = document.getElementById('tictactoe-board');
     const tictactoeResetBtn = document.getElementById('tictactoe-reset-btn');
-    const tictactoeScoreDisplay = document.getElementById('tictactoe-modal').querySelector('#game-score');
+    const tictactoeScoreDisplay = document.getElementById('tictactoe-score');
     let board = ['', '', '', '', '', '', '', '', ''];
     let playerScore = 0;
     let botScore = 0;
@@ -1025,7 +1031,7 @@
     });
 
     function initTicTacToeBoard() {
-      tictactoeBoard.innerHTML = '';
+      while (tictactoeBoard.firstChild) tictactoeBoard.removeChild(tictactoeBoard.firstChild);
       for (let i = 0; i < 9; i++) {
         const cell = document.createElement('div');
         cell.classList.add('tictactoe-cell');
@@ -1105,7 +1111,7 @@
     tictactoeResetBtn.addEventListener('click', resetTicTacToe);
 
     initTicTacToeBoard();
-    tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
+    if (tictactoeScoreDisplay) tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
   </script>
 </body>
 </html>
