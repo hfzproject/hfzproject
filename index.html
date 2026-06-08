@@ -83,18 +83,74 @@
       gap: 10px;
     }
 
-    #theme-toggle {
+    /* Shared button base */
+    .btn-base {
       background-color: var(--button-bg);
       color: var(--button-text);
       border: 2px solid var(--button-border);
-      border-radius: 25px;
-      padding: 6px 20px;
       font-family: 'Courier New', monospace;
-      font-weight: bold;
-      font-size: 0.9em;
       cursor: pointer;
       transition: all 0.3s ease;
       box-shadow: var(--button-shadow);
+    }
+
+    /* Shared hover-fill ::before overlay */
+    .btn-hover-fill {
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .btn-hover-fill::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 100%;
+      background-color: var(--button-hover-bg);
+      transition: all 0.3s ease;
+      z-index: -1;
+    }
+
+    .btn-hover-fill:hover::before {
+      width: 100%;
+    }
+
+    .btn-hover-fill:hover {
+      color: var(--button-hover-text);
+      transform: translateY(-3px);
+      box-shadow: 0 7px 15px rgba(0, 136, 0, 0.3);
+    }
+
+    /* Shared modal/panel base */
+    .modal-base {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 10px;
+      box-shadow: 0 0 25px rgba(0, 200, 0, 0.4);
+      padding: 15px;
+      z-index: 1000;
+      display: none;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .modal-base.active {
+      display: block;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #theme-toggle {
+      border-radius: 25px;
+      padding: 6px 20px;
+      font-weight: bold;
+      font-size: 0.9em;
     }
 
     #theme-toggle:hover {
@@ -115,6 +171,7 @@
       cursor: pointer;
       transition: all 0.3s ease;
       box-shadow: var(--button-shadow);
+      padding: 0;
     }
 
     #game-button:hover {
@@ -175,46 +232,14 @@
     }
 
     .channel-button {
-      background-color: var(--button-bg);
-      color: var(--button-text);
-      border: 2px solid var(--button-border);
       border-radius: 30px;
       padding: 12px 24px;
-      font-family: 'Courier New', monospace;
       font-weight: bold;
       font-size: clamp(0.9em, 3vw, 1.1em);
-      cursor: pointer;
       text-decoration: none;
-      transition: all 0.3s ease;
-      box-shadow: var(--button-shadow);
-      position: relative;
-      overflow: hidden;
-      z-index: 1;
       margin-bottom: 10px;
       width: clamp(180px, 70vw, 280px);
       text-align: center;
-    }
-
-    .channel-button::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0%;
-      height: 100%;
-      background-color: var(--button-hover-bg);
-      transition: all 0.3s ease;
-      z-index: -1;
-    }
-
-    .channel-button:hover {
-      color: var(--button-hover-text);
-      transform: translateY(-3px);
-      box-shadow: 0 7px 15px rgba(0, 136, 0, 0.3);
-    }
-
-    .channel-button:hover::before {
-      width: 100%;
     }
 
     #copyright {
@@ -227,26 +252,7 @@
     }
 
     #game-selection-panel {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.9);
       width: clamp(220px, 80vw, 320px);
-      background: var(--panel-bg);
-      border: 2px solid var(--panel-border);
-      border-radius: 10px;
-      box-shadow: 0 0 25px rgba(0, 200, 0, 0.4);
-      padding: 15px;
-      z-index: 1000;
-      display: none;
-      opacity: 0;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-    }
-
-    #game-selection-panel.active {
-      display: block;
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
     }
 
     .panel-header {
@@ -279,41 +285,11 @@
     }
 
     .game-option {
-      background-color: var(--button-bg);
-      color: var(--button-text);
-      border: 2px solid var(--button-border);
       border-radius: 8px;
       padding: 12px;
       margin-bottom: 12px;
-      font-family: 'Courier New', monospace;
-      cursor: pointer;
-      transition: all 0.3s ease;
       display: flex;
       align-items: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .game-option::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0%;
-      height: 100%;
-      background-color: var(--button-hover-bg);
-      transition: all 0.3s ease;
-      z-index: -1;
-    }
-
-    .game-option:hover {
-      color: var(--button-hover-text);
-      transform: translateY(-3px);
-      box-shadow: 0 5px 15px rgba(0, 136, 0, 0.2);
-    }
-
-    .game-option:hover::before {
-      width: 100%;
     }
 
     .game-option.disabled {
@@ -357,26 +333,7 @@
     }
 
     #game-modal, #tictactoe-modal {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.9);
       width: clamp(260px, 85vw, 360px);
-      background: var(--panel-bg);
-      border: 2px solid var(--panel-border);
-      border-radius: 10px;
-      box-shadow: 0 0 25px rgba(0, 200, 0, 0.4);
-      padding: 15px;
-      z-index: 1000;
-      display: none;
-      opacity: 0;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-    }
-
-    #game-modal.active, #tictactoe-modal.active {
-      display: block;
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
     }
 
     #game-canvas-container {
@@ -404,13 +361,9 @@
     }
 
     .game-btn {
-      background-color: var(--button-bg);
-      color: var(--button-text);
-      border: 1px solid var(--button-border);
+      border-width: 1px;
       border-radius: 4px;
       padding: 8px 14px;
-      font-family: 'Courier New', monospace;
-      cursor: pointer;
       transition: all 0.2s ease;
     }
 
@@ -456,16 +409,12 @@
     .mobile-btn {
       width: 40px;
       height: 40px;
-      background-color: var(--button-bg);
-      color: var(--button-text);
-      border: 1px solid var(--button-border);
+      border-width: 1px;
       border-radius: 4px;
-      font-family: 'Courier New', monospace;
       display: flex;
       justify-content: center;
       align-items: center;
       user-select: none;
-      cursor: pointer;
     }
 
     .mobile-btn:active {
@@ -606,7 +555,7 @@
         <path d="M21,6H3C1.9,6,1,6.9,1,8v8c0,1.1,0.9,2,2,2h18c1.1,0,2-0.9,2-2V8C23,6.9,22.1,6,21,6z M11,13H8v3H6v-3H3v-2h3V8h2v3h3V13z M15.5,15 c-0.83,0-1.5-0.67-1.5-1.5c0-0.83,0.67-1.5,1.5-1.5c0.83,0,1.5,0.67,1.5,1.5C17,14.33,16.33,15,15.5,15z M19.5,12 c-0.83,0-1.5-0.67-1.5-1.5c0-0.83,0.67-1.5,1.5-1.5c0.83,0,1.5,0.67,1.5,1.5C21,11.33,20.33,12,19.5,12z"/>
       </svg>
     </button>
-    <button id="theme-toggle">Dark</button>
+    <button id="theme-toggle" class="btn-base">Dark</button>
   </div>
   
   <div id="main-content">
@@ -618,35 +567,35 @@
     </div>
   
     <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
-      <a href="https://www.youtube.com/channel/UCWSVGmhtDNg2pTW6B6MwOrg" target="_blank" class="channel-button">Visit My Channel</a>
-      <a href="https://colab.research.google.com/drive/18CsQe_nq7pVGtbYHuodvsng1JBA6a8SK?authuser=1#scrollTo=BsfWbupqYJHJ" target="_blank" class="channel-button">AI Video Translation</a>
+      <a href="https://www.youtube.com/channel/UCWSVGmhtDNg2pTW6B6MwOrg" target="_blank" class="btn-base btn-hover-fill channel-button">Visit My Channel</a>
+      <a href="https://colab.research.google.com/drive/18CsQe_nq7pVGtbYHuodvsng1JBA6a8SK?authuser=1#scrollTo=BsfWbupqYJHJ" target="_blank" class="btn-base btn-hover-fill channel-button">AI Video Translation</a>
     </div>
   </div>
   
   <div id="copyright">© 2025 hfzproject. All rights reserved.</div>
 
   <div id="overlay"></div>
-  <div id="game-selection-panel">
+  <div id="game-selection-panel" class="modal-base">
     <div class="panel-header">
       <h3 class="panel-title">Game Center</h3>
       <button class="close-btn" id="close-selection-panel">×</button>
     </div>
-    <div class="game-option" id="snake-game-option">
+    <div class="btn-base btn-hover-fill game-option" id="snake-game-option">
       <div class="game-icon">🐍</div>
       <div class="game-title">Snake Game</div>
     </div>
-    <div class="game-option" id="tictactoe-game-option">
+    <div class="btn-base btn-hover-fill game-option" id="tictactoe-game-option">
       <div class="game-icon">❌</div>
       <div class="game-title">Tic Tac Toe</div>
     </div>
-    <div class="game-option disabled">
+    <div class="btn-base btn-hover-fill game-option disabled">
       <div class="game-icon">🏓</div>
       <div class="game-title">Coming Soon</div>
       <div class="coming-soon-badge">Coming Soon</div>
     </div>
   </div>
 
-  <div id="game-modal" data-game="snake">
+  <div id="game-modal" class="modal-base" data-game="snake">
     <div class="panel-header">
       <h3 class="panel-title">Snake Game</h3>
       <button class="close-btn" id="close-modal">×</button>
@@ -656,19 +605,19 @@
     </div>
     <div id="game-controls">
       <div>
-        <button class="game-btn" id="start-game-btn">Start Game</button>
+        <button class="btn-base game-btn" id="start-game-btn">Start Game</button>
       </div>
       <div id="game-score">Score: 0</div>
     </div>
     <div id="mobile-controls">
-      <div class="mobile-btn" id="btn-up">▲</div>
-      <div class="mobile-btn" id="btn-down">▼</div>
-      <div class="mobile-btn" id="btn-left">◀</div>
-      <div class="mobile-btn" id="btn-right">▶</div>
+      <div class="btn-base mobile-btn" id="btn-up">▲</div>
+      <div class="btn-base mobile-btn" id="btn-down">▼</div>
+      <div class="btn-base mobile-btn" id="btn-left">◀</div>
+      <div class="btn-base mobile-btn" id="btn-right">▶</div>
     </div>
   </div>
 
-  <div id="tictactoe-modal" data-game="tictactoe">
+  <div id="tictactoe-modal" class="modal-base" data-game="tictactoe">
     <div class="panel-header">
       <h3 class="panel-title">Tic Tac Toe</h3>
       <button class="close-btn" id="close-modal">×</button>
@@ -678,7 +627,7 @@
     </div>
     <div id="game-controls">
       <div>
-        <button class="game-btn" id="tictactoe-reset-btn">New Game</button>
+        <button class="btn-base game-btn" id="tictactoe-reset-btn">New Game</button>
       </div>
       <div id="game-score">Player: 0 | Bot: 0</div>
     </div>
@@ -781,33 +730,23 @@
     const overlay = document.getElementById('overlay');
     const closeSelectionPanel = document.getElementById('close-selection-panel');
     const closeModalButtons = document.querySelectorAll('#close-modal');
+    const allPanels = [gameSelectionPanel, gameModal, tictactoeModal];
 
-    gameButton.addEventListener('click', () => {
-      gameSelectionPanel.classList.add('active');
+    function openPanel(panel) {
+      panel.classList.add('active');
       overlay.style.display = 'block';
-    });
+    }
 
-    closeSelectionPanel.addEventListener('click', () => {
-      gameSelectionPanel.classList.remove('active');
-      overlay.style.display = 'none';
-    });
-
-    closeModalButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        gameModal.classList.remove('active');
-        tictactoeModal.classList.remove('active');
-        overlay.style.display = 'none';
-        stopSnakeGame();
-      });
-    });
-
-    overlay.addEventListener('click', () => {
-      gameSelectionPanel.classList.remove('active');
-      gameModal.classList.remove('active');
-      tictactoeModal.classList.remove('active');
+    function closeAllPanels() {
+      allPanels.forEach(p => p.classList.remove('active'));
       overlay.style.display = 'none';
       stopSnakeGame();
-    });
+    }
+
+    gameButton.addEventListener('click', () => openPanel(gameSelectionPanel));
+    closeSelectionPanel.addEventListener('click', closeAllPanels);
+    closeModalButtons.forEach(btn => btn.addEventListener('click', closeAllPanels));
+    overlay.addEventListener('click', closeAllPanels);
 
     const startGameBtn = document.getElementById('start-game-btn');
     const canvas = document.getElementById('game-canvas');
@@ -831,7 +770,7 @@
 
     snakeGameOption.addEventListener('click', () => {
       gameSelectionPanel.classList.remove('active');
-      gameModal.classList.add('active');
+      openPanel(gameModal);
       resetSnakeGame();
     });
 
@@ -949,64 +888,28 @@
       ctx.fillRect(food.x * tileSize, food.y * tileSize, tileSize - 1, tileSize - 1);
     }
 
-    document.addEventListener('keydown', (e) => {
+    function changeDirection(newDx, newDy) {
       if (!gameRunning) return;
-      
-      switch(e.key) {
-        case 'ArrowUp':
-          if (dy === 0) {
-            dx = 0;
-            dy = -1;
-          }
-          break;
-        case 'ArrowDown':
-          if (dy === 0) {
-            dx = 0;
-            dy = 1;
-          }
-          break;
-        case 'ArrowLeft':
-          if (dx === 0) {
-            dx = -1;
-            dy = 0;
-          }
-          break;
-        case 'ArrowRight':
-          if (dx === 0) {
-            dx = 1;
-            dy = 0;
-          }
-          break;
-      }
+      if (newDx !== 0 && dx !== 0) return;
+      if (newDy !== 0 && dy !== 0) return;
+      dx = newDx;
+      dy = newDy;
+    }
+
+    const directionMap = {
+      ArrowUp: [0, -1], ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0], ArrowRight: [1, 0]
+    };
+
+    document.addEventListener('keydown', (e) => {
+      const dir = directionMap[e.key];
+      if (dir) changeDirection(dir[0], dir[1]);
     });
 
-    btnUp.addEventListener('click', () => {
-      if (gameRunning && dy === 0) {
-        dx = 0;
-        dy = -1;
-      }
-    });
-    
-    btnDown.addEventListener('click', () => {
-      if (gameRunning && dy === 0) {
-        dx = 0;
-        dy = 1;
-      }
-    });
-    
-    btnLeft.addEventListener('click', () => {
-      if (gameRunning && dx === 0) {
-        dx = -1;
-        dy = 0;
-      }
-    });
-    
-    btnRight.addEventListener('click', () => {
-      if (gameRunning && dx === 0) {
-        dx = 1;
-        dy = 0;
-      }
-    });
+    btnUp.addEventListener('click', () => changeDirection(0, -1));
+    btnDown.addEventListener('click', () => changeDirection(0, 1));
+    btnLeft.addEventListener('click', () => changeDirection(-1, 0));
+    btnRight.addEventListener('click', () => changeDirection(1, 0));
 
     drawSnakeGame();
 
@@ -1018,9 +921,39 @@
     let botScore = 0;
     let gameActive = true;
 
+    const winConditions = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function updateTTTScoreDisplay() {
+      tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
+    }
+
+    function checkWin(player) {
+      return winConditions.some(cond => cond.every(i => board[i] === player));
+    }
+
+    function checkTTTResult(player, message) {
+      if (checkWin(player)) {
+        if (player === 'X') playerScore++; else botScore++;
+        updateTTTScoreDisplay();
+        alert(message);
+        gameActive = false;
+        return true;
+      }
+      if (board.every(cell => cell !== '')) {
+        alert('Draw!');
+        gameActive = false;
+        return true;
+      }
+      return false;
+    }
+
     tictactoeGameOption.addEventListener('click', () => {
       gameSelectionPanel.classList.remove('active');
-      tictactoeModal.classList.add('active');
+      openPanel(tictactoeModal);
       resetTicTacToe();
     });
 
@@ -1039,60 +972,24 @@
       if (board[index] === '' && gameActive) {
         board[index] = 'X';
         updateTicTacToeBoard();
-        if (checkWin('X')) {
-          playerScore++;
-          tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
-          alert('You win!');
-          gameActive = false;
-          return;
-        }
-        if (board.every(cell => cell !== '')) {
-          alert('Draw!');
-          gameActive = false;
-          return;
-        }
-        botMove();
+        if (!checkTTTResult('X', 'You win!')) botMove();
       }
     }
 
     function botMove() {
-      let emptyCells = board.map((cell, index) => cell === '' ? index : null).filter(index => index !== null);
+      let emptyCells = board.map((cell, i) => cell === '' ? i : null).filter(i => i !== null);
       if (emptyCells.length > 0 && gameActive) {
-        const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-        board[randomIndex] = 'O';
+        board[emptyCells[Math.floor(Math.random() * emptyCells.length)]] = 'O';
         updateTicTacToeBoard();
-        if (checkWin('O')) {
-          botScore++;
-          tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
-          alert('Bot wins!');
-          gameActive = false;
-        } else if (board.every(cell => cell !== '')) {
-          alert('Draw!');
-          gameActive = false;
-        }
+        checkTTTResult('O', 'Bot wins!');
       }
-    }
-
-    function checkWin(player) {
-      const winConditions = [
-        [0, 1, 2], [3, 4, 5], [6, 7, 8],
-        [0, 3, 6], [1, 4, 7], [2, 5, 8],
-        [0, 4, 8], [2, 4, 6]
-      ];
-      return winConditions.some(condition =>
-        condition.every(index => board[index] === player)
-      );
     }
 
     function updateTicTacToeBoard() {
       const cells = tictactoeBoard.querySelectorAll('.tictactoe-cell');
       cells.forEach((cell, index) => {
         cell.textContent = board[index];
-        if (board[index] !== '') {
-          cell.classList.add('disabled');
-        } else {
-          cell.classList.remove('disabled');
-        }
+        cell.classList.toggle('disabled', board[index] !== '');
       });
     }
 
@@ -1105,7 +1002,7 @@
     tictactoeResetBtn.addEventListener('click', resetTicTacToe);
 
     initTicTacToeBoard();
-    tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
+    updateTTTScoreDisplay();
   </script>
 </body>
 </html>
