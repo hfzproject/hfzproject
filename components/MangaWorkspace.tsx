@@ -502,9 +502,9 @@ export const MangaWorkspace: React.FC = () => {
       setPages(prev => {
           const copy = [...prev];
           if (copy[pageIndex]) {
-              copy[pageIndex].bubbles = copy[pageIndex].bubbles.map(b => 
+              copy[pageIndex] = { ...copy[pageIndex], bubbles: copy[pageIndex].bubbles.map(b => 
                   b.status === 'idle' ? {...b, status: 'translating'} : b
-              );
+              ) };
           }
           return copy;
       });
@@ -543,9 +543,9 @@ export const MangaWorkspace: React.FC = () => {
           setPages(prev => {
             const copy = [...prev];
             if (copy[pageIndex]) {
-                copy[pageIndex].bubbles = copy[pageIndex].bubbles.map(b => 
+                copy[pageIndex] = { ...copy[pageIndex], bubbles: copy[pageIndex].bubbles.map(b => 
                     b.status === 'translating' ? {...b, status: 'error'} : b
-                );
+                ) };
             }
             return copy;
           });
@@ -606,9 +606,9 @@ export const MangaWorkspace: React.FC = () => {
                          setPages(prev => {
                              const newPages = [...prev];
                              if (newPages[pageIndex]) {
-                                 newPages[pageIndex].bubbles = newPages[pageIndex].bubbles.map(b =>
+                                 newPages[pageIndex] = { ...newPages[pageIndex], bubbles: newPages[pageIndex].bubbles.map(b =>
                                      b.id === item.id ? { ...b, background: 'solid' } : b
-                                 );
+                                 ) };
                              }
                              return newPages;
                          });
@@ -626,9 +626,9 @@ export const MangaWorkspace: React.FC = () => {
                          setPages(prev => {
                              const newPages = [...prev];
                              if (newPages[pageIndex]) {
-                                 newPages[pageIndex].bubbles = newPages[pageIndex].bubbles.map(b =>
+                                 newPages[pageIndex] = { ...newPages[pageIndex], bubbles: newPages[pageIndex].bubbles.map(b =>
                                      b.id === item.id ? { ...b, cleanedImage: cleaned, background: 'solid' } : b
-                                 );
+                                 ) };
                              }
                              return newPages;
                          });
@@ -754,7 +754,19 @@ export const MangaWorkspace: React.FC = () => {
                 background: 'white',
                 status: 'done' 
             } : b));
+          }).catch(() => {
+            setBubbles(prev => prev.map(b => b.id === newId ? { 
+                ...b, 
+                status: 'error', 
+                error: 'Translation failed' 
+            } : b));
           });
+      } else {
+          setBubbles(prev => prev.map(b => b.id === newId ? { 
+              ...b, 
+              status: 'error', 
+              error: 'Failed to crop image' 
+          } : b));
       }
     }
     setInteractionMode('none');
