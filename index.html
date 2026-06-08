@@ -618,8 +618,8 @@
     </div>
   
     <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
-      <a href="https://www.youtube.com/channel/UCWSVGmhtDNg2pTW6B6MwOrg" target="_blank" class="channel-button">Visit My Channel</a>
-      <a href="https://colab.research.google.com/drive/18CsQe_nq7pVGtbYHuodvsng1JBA6a8SK?authuser=1#scrollTo=BsfWbupqYJHJ" target="_blank" class="channel-button">AI Video Translation</a>
+      <a href="https://www.youtube.com/channel/UCWSVGmhtDNg2pTW6B6MwOrg" target="_blank" rel="noopener noreferrer" class="channel-button">Visit My Channel</a>
+      <a href="https://colab.research.google.com/drive/18CsQe_nq7pVGtbYHuodvsng1JBA6a8SK?authuser=1#scrollTo=BsfWbupqYJHJ" target="_blank" rel="noopener noreferrer" class="channel-button">AI Video Translation</a>
     </div>
   </div>
   
@@ -649,16 +649,16 @@
   <div id="game-modal" data-game="snake">
     <div class="panel-header">
       <h3 class="panel-title">Snake Game</h3>
-      <button class="close-btn" id="close-modal">×</button>
+      <button class="close-btn" id="close-snake-modal">×</button>
     </div>
-    <div id="game-canvas-container">
+    <div id="snake-canvas-container">
       <canvas id="game-canvas" width="280" height="280"></canvas>
     </div>
-    <div id="game-controls">
+    <div id="snake-controls">
       <div>
         <button class="game-btn" id="start-game-btn">Start Game</button>
       </div>
-      <div id="game-score">Score: 0</div>
+      <div id="snake-score">Score: 0</div>
     </div>
     <div id="mobile-controls">
       <div class="mobile-btn" id="btn-up">▲</div>
@@ -671,441 +671,450 @@
   <div id="tictactoe-modal" data-game="tictactoe">
     <div class="panel-header">
       <h3 class="panel-title">Tic Tac Toe</h3>
-      <button class="close-btn" id="close-modal">×</button>
+      <button class="close-btn" id="close-tictactoe-modal">×</button>
     </div>
-    <div id="game-canvas-container">
+    <div id="tictactoe-canvas-container">
       <div id="tictactoe-board"></div>
     </div>
-    <div id="game-controls">
+    <div id="tictactoe-controls">
       <div>
         <button class="game-btn" id="tictactoe-reset-btn">New Game</button>
       </div>
-      <div id="game-score">Player: 0 | Bot: 0</div>
+      <div id="tictactoe-score">Player: 0 | Bot: 0</div>
     </div>
   </div>
   
   <script>
-    const themeToggle = document.getElementById('theme-toggle');
-    const body = document.body;
-    
-    themeToggle.addEventListener('click', () => {
-      body.classList.toggle('light-mode');
-      if (body.classList.contains('light-mode')) {
-        themeToggle.textContent = 'Light';
-      } else {
-        themeToggle.textContent = 'Dark';
-      }
-    });
-    
-    const words = ["Hafidz", "Aljauzy"]; 
-    const randomChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}";
-    const textContainer = document.getElementById("text");
-    const cursor = document.getElementById("cursor");
-    let currentWordIndex = 0;
-    
-    function revealWord(word) {
-      textContainer.innerHTML = '';
-      const spans = [];
-      
-      for (let i = 0; i < word.length; i++) {
-        const span = document.createElement('span');
-        span.textContent = " ";
-        span.style.opacity = "0";
-        span.style.transform = "translateY(20px)";
-        span.style.transition = "all 0.3s ease";
-        textContainer.appendChild(span);
-        spans.push(span);
-      }
-      
-      function revealChar(index) {
-        let elapsed = 0;
-        const duration = 666;
-        const intervalTime = 50;
-        
-        spans[index].style.opacity = "1";
-        spans[index].style.transform = "translateY(0)";
-        
-        const interval = setInterval(() => {
-          spans[index].textContent = randomChars.charAt(Math.floor(Math.random() * randomChars.length));
-          elapsed += intervalTime;
-          if (elapsed >= duration) {
-            clearInterval(interval);
-            spans[index].textContent = word[index];
-            
-            spans[index].style.transform = "translateY(-5px)";
-            setTimeout(() => {
-              spans[index].style.transform = "translateY(0)";
-            }, 100);
-            
-            if (index + 1 < word.length) {
-              setTimeout(() => revealChar(index + 1), 200);
-            } else {
-              setTimeout(() => deleteWord(word, spans), 5000);
-            }
-          }
-        }, intervalTime);
-      }
-      
-      setTimeout(() => {
-        revealChar(0);
-      }, 300);
-    }
-    
-    function deleteWord(word, spans) {
-      function deleteChar(index) {
-        spans[index].style.opacity = "0";
-        spans[index].style.transform = "translateY(20px)";
-        spans[index].textContent = '';
-        
-        if (index > 0) {
-          setTimeout(() => deleteChar(index - 1), 200);
-        } else {
-          currentWordIndex = (currentWordIndex + 1) % words.length;
-          setTimeout(() => revealWord(words[currentWordIndex]), 1000);
+    (function() {
+      'use strict';
+
+      // Safely query a required DOM element; throws a descriptive error instead
+      // of letting a silent null-reference propagate later.
+      function requireElement(selector, context) {
+        const el = (context || document).querySelector(selector);
+        if (!el) {
+          throw new Error('Required element not found: ' + selector);
         }
+        return el;
       }
-      
-      deleteChar(word.length - 1);
-    }
-    
-    setTimeout(() => {
-      revealWord(words[currentWordIndex]);
-    }, 500);
 
-    const gameButton = document.getElementById('game-button');
-    const gameSelectionPanel = document.getElementById('game-selection-panel');
-    const snakeGameOption = document.getElementById('snake-game-option');
-    const tictactoeGameOption = document.getElementById('tictactoe-game-option');
-    const gameModal = document.getElementById('game-modal');
-    const tictactoeModal = document.getElementById('tictactoe-modal');
-    const overlay = document.getElementById('overlay');
-    const closeSelectionPanel = document.getElementById('close-selection-panel');
-    const closeModalButtons = document.querySelectorAll('#close-modal');
+      // ── Theme toggle ──────────────────────────────────────────────
+      const themeToggle = requireElement('#theme-toggle');
+      const body = document.body;
 
-    gameButton.addEventListener('click', () => {
-      gameSelectionPanel.classList.add('active');
-      overlay.style.display = 'block';
-    });
+      themeToggle.addEventListener('click', () => {
+        body.classList.toggle('light-mode');
+        themeToggle.textContent = body.classList.contains('light-mode') ? 'Light' : 'Dark';
+      });
 
-    closeSelectionPanel.addEventListener('click', () => {
-      gameSelectionPanel.classList.remove('active');
-      overlay.style.display = 'none';
-    });
+      // ── Text animation ────────────────────────────────────────────
+      const words = ["Hafidz", "Aljauzy"];
+      const randomChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{}";
+      const textContainer = requireElement('#text');
+      let currentWordIndex = 0;
 
-    closeModalButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
+      function revealWord(word) {
+        textContainer.innerHTML = '';
+        const spans = [];
+
+        for (let i = 0; i < word.length; i++) {
+          const span = document.createElement('span');
+          span.textContent = ' ';
+          span.style.opacity = '0';
+          span.style.transform = 'translateY(20px)';
+          span.style.transition = 'all 0.3s ease';
+          textContainer.appendChild(span);
+          spans.push(span);
+        }
+
+        function revealChar(index) {
+          if (index < 0 || index >= spans.length) return;
+          let elapsed = 0;
+          const duration = 666;
+          const intervalTime = 50;
+
+          spans[index].style.opacity = '1';
+          spans[index].style.transform = 'translateY(0)';
+
+          const interval = setInterval(() => {
+            spans[index].textContent = randomChars.charAt(Math.floor(Math.random() * randomChars.length));
+            elapsed += intervalTime;
+            if (elapsed >= duration) {
+              clearInterval(interval);
+              spans[index].textContent = word[index];
+
+              spans[index].style.transform = 'translateY(-5px)';
+              setTimeout(() => {
+                spans[index].style.transform = 'translateY(0)';
+              }, 100);
+
+              if (index + 1 < word.length) {
+                setTimeout(() => revealChar(index + 1), 200);
+              } else {
+                setTimeout(() => deleteWord(word, spans), 5000);
+              }
+            }
+          }, intervalTime);
+        }
+
+        setTimeout(() => {
+          revealChar(0);
+        }, 300);
+      }
+
+      function deleteWord(word, spans) {
+        function deleteChar(index) {
+          if (index < 0 || index >= spans.length) return;
+          spans[index].style.opacity = '0';
+          spans[index].style.transform = 'translateY(20px)';
+          spans[index].textContent = '';
+
+          if (index > 0) {
+            setTimeout(() => deleteChar(index - 1), 200);
+          } else {
+            currentWordIndex = (currentWordIndex + 1) % words.length;
+            setTimeout(() => revealWord(words[currentWordIndex]), 1000);
+          }
+        }
+
+        deleteChar(word.length - 1);
+      }
+
+      setTimeout(() => {
+        revealWord(words[currentWordIndex]);
+      }, 500);
+
+      // ── Game panel elements ───────────────────────────────────────
+      const gameButton = requireElement('#game-button');
+      const gameSelectionPanel = requireElement('#game-selection-panel');
+      const snakeGameOption = requireElement('#snake-game-option');
+      const tictactoeGameOption = requireElement('#tictactoe-game-option');
+      const gameModal = requireElement('#game-modal');
+      const tictactoeModal = requireElement('#tictactoe-modal');
+      const overlay = requireElement('#overlay');
+      const closeSelectionPanel = requireElement('#close-selection-panel');
+      const closeSnakeModal = requireElement('#close-snake-modal');
+      const closeTictactoeModal = requireElement('#close-tictactoe-modal');
+
+      gameButton.addEventListener('click', () => {
+        gameSelectionPanel.classList.add('active');
+        overlay.style.display = 'block';
+      });
+
+      closeSelectionPanel.addEventListener('click', () => {
+        gameSelectionPanel.classList.remove('active');
+        overlay.style.display = 'none';
+      });
+
+      function closeAllModals() {
+        gameSelectionPanel.classList.remove('active');
         gameModal.classList.remove('active');
         tictactoeModal.classList.remove('active');
         overlay.style.display = 'none';
         stopSnakeGame();
-      });
-    });
+      }
 
-    overlay.addEventListener('click', () => {
-      gameSelectionPanel.classList.remove('active');
-      gameModal.classList.remove('active');
-      tictactoeModal.classList.remove('active');
-      overlay.style.display = 'none';
-      stopSnakeGame();
-    });
+      closeSnakeModal.addEventListener('click', closeAllModals);
+      closeTictactoeModal.addEventListener('click', closeAllModals);
+      overlay.addEventListener('click', closeAllModals);
 
-    const startGameBtn = document.getElementById('start-game-btn');
-    const canvas = document.getElementById('game-canvas');
-    const ctx = canvas.getContext('2d');
-    const scoreDisplay = document.getElementById('game-score');
-    const btnUp = document.getElementById('btn-up');
-    const btnDown = document.getElementById('btn-down');
-    const btnLeft = document.getElementById('btn-left');
-    const btnRight = document.getElementById('btn-right');
+      // ── Snake game ────────────────────────────────────────────────
+      const startGameBtn = requireElement('#start-game-btn');
+      const canvas = requireElement('#game-canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Failed to get 2D rendering context from canvas');
+      }
+      const scoreDisplay = requireElement('#snake-score');
+      const btnUp = requireElement('#btn-up');
+      const btnDown = requireElement('#btn-down');
+      const btnLeft = requireElement('#btn-left');
+      const btnRight = requireElement('#btn-right');
 
-    const gridSize = 14;
-    const tileSize = canvas.width / gridSize;
-    let snake = [{x: 7, y: 7}];
-    let food = {x: 3, y: 3};
-    let dx = 1;
-    let dy = 0;
-    let score = 0;
-    let gameInterval;
-    let gameSpeed = 150;
-    let gameRunning = false;
+      const gridSize = 14;
+      const tileSize = canvas.width / gridSize;
+      let snake = [{x: 7, y: 7}];
+      let food = {x: 3, y: 3};
+      let dx = 1;
+      let dy = 0;
+      let score = 0;
+      let gameInterval = null;
+      let gameSpeed = 150;
+      let gameRunning = false;
 
-    snakeGameOption.addEventListener('click', () => {
-      gameSelectionPanel.classList.remove('active');
-      gameModal.classList.add('active');
-      resetSnakeGame();
-    });
-
-    startGameBtn.addEventListener('click', () => {
-      if (gameRunning) {
-        stopSnakeGame();
+      snakeGameOption.addEventListener('click', () => {
+        gameSelectionPanel.classList.remove('active');
+        gameModal.classList.add('active');
         resetSnakeGame();
-      }
-      startSnakeGame();
-    });
-
-    function resetSnakeGame() {
-      snake = [{x: 7, y: 7}];
-      generateFood();
-      dx = 1;
-      dy = 0;
-      score = 0;
-      scoreDisplay.textContent = `Score: ${score}`;
-      startGameBtn.textContent = 'Start Game';
-      gameRunning = false;
-      drawSnakeGame();
-    }
-
-    function startSnakeGame() {
-      if (!gameRunning) {
-        gameRunning = true;
-        startGameBtn.textContent = 'Restart';
-        gameInterval = setInterval(moveSnake, gameSpeed);
-      }
-    }
-
-    function stopSnakeGame() {
-      if (gameRunning) {
-        gameRunning = false;
-        clearInterval(gameInterval);
-      }
-    }
-
-    function generateFood() {
-      food = {
-        x: Math.floor(Math.random() * gridSize),
-        y: Math.floor(Math.random() * gridSize)
-      };
-      
-      for (let segment of snake) {
-        if (segment.x === food.x && segment.y === food.y) {
-          generateFood();
-          break;
-        }
-      }
-    }
-
-    function moveSnake() {
-      const head = {x: snake[0].x + dx, y: snake[0].y + dy};
-      
-      if (head.x < 0) {
-        head.x = gridSize - 1;
-      } else if (head.x >= gridSize) {
-        head.x = 0;
-      }
-      
-      if (head.y < 0) {
-        head.y = gridSize - 1;
-      } else if (head.y >= gridSize) {
-        head.y = 0;
-      }
-      
-      for (let i = 0; i < snake.length; i++) {
-        if (head.x === snake[i].x && head.y === snake[i].y) {
-          snakeGameOver();
-          return;
-        }
-      }
-      
-      snake.unshift(head);
-      
-      if (head.x === food.x && head.y === food.y) {
-        score += 10;
-        scoreDisplay.textContent = `Score: ${score}`;
-        generateFood();
-        
-        if (gameSpeed > 60) {
-          clearInterval(gameInterval);
-          gameSpeed -= 5;
-          gameInterval = setInterval(moveSnake, gameSpeed);
-        }
-      } else {
-        snake.pop();
-      }
-      
-      drawSnakeGame();
-    }
-
-    function snakeGameOver() {
-      stopSnakeGame();
-      startGameBtn.textContent = 'Try Again';
-      ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '18px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('Game Over!', canvas.width/2, canvas.height/2);
-    }
-
-    function drawSnakeGame() {
-      ctx.fillStyle = '#111';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      snake.forEach((segment, index) => {
-        ctx.fillStyle = index === 0 ? '#00ff00' : '#00cc00';
-        ctx.fillRect(segment.x * tileSize, segment.y * tileSize, tileSize - 1, tileSize - 1);
       });
-      
-      ctx.fillStyle = '#ff0000';
-      ctx.fillRect(food.x * tileSize, food.y * tileSize, tileSize - 1, tileSize - 1);
-    }
 
-    document.addEventListener('keydown', (e) => {
-      if (!gameRunning) return;
-      
-      switch(e.key) {
-        case 'ArrowUp':
-          if (dy === 0) {
-            dx = 0;
-            dy = -1;
-          }
-          break;
-        case 'ArrowDown':
-          if (dy === 0) {
-            dx = 0;
-            dy = 1;
-          }
-          break;
-        case 'ArrowLeft':
-          if (dx === 0) {
-            dx = -1;
-            dy = 0;
-          }
-          break;
-        case 'ArrowRight':
-          if (dx === 0) {
-            dx = 1;
-            dy = 0;
-          }
-          break;
-      }
-    });
+      startGameBtn.addEventListener('click', () => {
+        if (gameRunning) {
+          stopSnakeGame();
+          resetSnakeGame();
+        }
+        startSnakeGame();
+      });
 
-    btnUp.addEventListener('click', () => {
-      if (gameRunning && dy === 0) {
-        dx = 0;
-        dy = -1;
-      }
-    });
-    
-    btnDown.addEventListener('click', () => {
-      if (gameRunning && dy === 0) {
-        dx = 0;
-        dy = 1;
-      }
-    });
-    
-    btnLeft.addEventListener('click', () => {
-      if (gameRunning && dx === 0) {
-        dx = -1;
-        dy = 0;
-      }
-    });
-    
-    btnRight.addEventListener('click', () => {
-      if (gameRunning && dx === 0) {
+      function resetSnakeGame() {
+        snake = [{x: 7, y: 7}];
+        generateFood();
         dx = 1;
         dy = 0;
+        score = 0;
+        gameSpeed = 150;
+        scoreDisplay.textContent = 'Score: ' + score;
+        startGameBtn.textContent = 'Start Game';
+        gameRunning = false;
+        drawSnakeGame();
       }
-    });
 
-    drawSnakeGame();
-
-    const tictactoeBoard = document.getElementById('tictactoe-board');
-    const tictactoeResetBtn = document.getElementById('tictactoe-reset-btn');
-    const tictactoeScoreDisplay = document.getElementById('tictactoe-modal').querySelector('#game-score');
-    let board = ['', '', '', '', '', '', '', '', ''];
-    let playerScore = 0;
-    let botScore = 0;
-    let gameActive = true;
-
-    tictactoeGameOption.addEventListener('click', () => {
-      gameSelectionPanel.classList.remove('active');
-      tictactoeModal.classList.add('active');
-      resetTicTacToe();
-    });
-
-    function initTicTacToeBoard() {
-      tictactoeBoard.innerHTML = '';
-      for (let i = 0; i < 9; i++) {
-        const cell = document.createElement('div');
-        cell.classList.add('tictactoe-cell');
-        cell.dataset.index = i;
-        cell.addEventListener('click', () => handleCellClick(i));
-        tictactoeBoard.appendChild(cell);
+      function startSnakeGame() {
+        if (!gameRunning) {
+          gameRunning = true;
+          startGameBtn.textContent = 'Restart';
+          gameInterval = setInterval(moveSnake, gameSpeed);
+        }
       }
-    }
 
-    function handleCellClick(index) {
-      if (board[index] === '' && gameActive) {
-        board[index] = 'X';
-        updateTicTacToeBoard();
-        if (checkWin('X')) {
-          playerScore++;
-          tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
-          alert('You win!');
-          gameActive = false;
+      function stopSnakeGame() {
+        gameRunning = false;
+        if (gameInterval !== null) {
+          clearInterval(gameInterval);
+          gameInterval = null;
+        }
+      }
+
+      function generateFood() {
+        const occupied = new Set(snake.map(s => s.x + ',' + s.y));
+        const totalCells = gridSize * gridSize;
+
+        if (occupied.size >= totalCells) {
+          // Board is full — no room for food; this is effectively a win.
+          console.warn('generateFood: board is full, no empty cell for food');
           return;
         }
-        if (board.every(cell => cell !== '')) {
-          alert('Draw!');
-          gameActive = false;
-          return;
-        }
-        botMove();
-      }
-    }
 
-    function botMove() {
-      let emptyCells = board.map((cell, index) => cell === '' ? index : null).filter(index => index !== null);
-      if (emptyCells.length > 0 && gameActive) {
+        // Collect available cells and pick one at random (no recursion).
+        const available = [];
+        for (let x = 0; x < gridSize; x++) {
+          for (let y = 0; y < gridSize; y++) {
+            if (!occupied.has(x + ',' + y)) {
+              available.push({x: x, y: y});
+            }
+          }
+        }
+        food = available[Math.floor(Math.random() * available.length)];
+      }
+
+      function moveSnake() {
+        try {
+          const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+          if (head.x < 0) head.x = gridSize - 1;
+          else if (head.x >= gridSize) head.x = 0;
+          if (head.y < 0) head.y = gridSize - 1;
+          else if (head.y >= gridSize) head.y = 0;
+
+          for (let i = 0; i < snake.length; i++) {
+            if (head.x === snake[i].x && head.y === snake[i].y) {
+              snakeGameOver();
+              return;
+            }
+          }
+
+          snake.unshift(head);
+
+          if (head.x === food.x && head.y === food.y) {
+            score += 10;
+            scoreDisplay.textContent = 'Score: ' + score;
+            generateFood();
+
+            if (gameSpeed > 60) {
+              clearInterval(gameInterval);
+              gameSpeed -= 5;
+              gameInterval = setInterval(moveSnake, gameSpeed);
+            }
+          } else {
+            snake.pop();
+          }
+
+          drawSnakeGame();
+        } catch (err) {
+          console.error('Snake game error during move:', err);
+          stopSnakeGame();
+        }
+      }
+
+      function snakeGameOver() {
+        stopSnakeGame();
+        startGameBtn.textContent = 'Try Again';
+        ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '18px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Game Over!', canvas.width / 2, canvas.height / 2);
+      }
+
+      function drawSnakeGame() {
+        ctx.fillStyle = '#111';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        snake.forEach((segment, index) => {
+          ctx.fillStyle = index === 0 ? '#00ff00' : '#00cc00';
+          ctx.fillRect(segment.x * tileSize, segment.y * tileSize, tileSize - 1, tileSize - 1);
+        });
+
+        ctx.fillStyle = '#ff0000';
+        ctx.fillRect(food.x * tileSize, food.y * tileSize, tileSize - 1, tileSize - 1);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (!gameRunning) return;
+
+        switch (e.key) {
+          case 'ArrowUp':
+            if (dy === 0) { dx = 0; dy = -1; }
+            break;
+          case 'ArrowDown':
+            if (dy === 0) { dx = 0; dy = 1; }
+            break;
+          case 'ArrowLeft':
+            if (dx === 0) { dx = -1; dy = 0; }
+            break;
+          case 'ArrowRight':
+            if (dx === 0) { dx = 1; dy = 0; }
+            break;
+        }
+      });
+
+      btnUp.addEventListener('click', () => {
+        if (gameRunning && dy === 0) { dx = 0; dy = -1; }
+      });
+      btnDown.addEventListener('click', () => {
+        if (gameRunning && dy === 0) { dx = 0; dy = 1; }
+      });
+      btnLeft.addEventListener('click', () => {
+        if (gameRunning && dx === 0) { dx = -1; dy = 0; }
+      });
+      btnRight.addEventListener('click', () => {
+        if (gameRunning && dx === 0) { dx = 1; dy = 0; }
+      });
+
+      drawSnakeGame();
+
+      // ── Tic Tac Toe ───────────────────────────────────────────────
+      const tictactoeBoard = requireElement('#tictactoe-board');
+      const tictactoeResetBtn = requireElement('#tictactoe-reset-btn');
+      const tictactoeScoreDisplay = requireElement('#tictactoe-score');
+      let board = ['', '', '', '', '', '', '', '', ''];
+      let playerScore = 0;
+      let botScore = 0;
+      let gameActive = true;
+
+      tictactoeGameOption.addEventListener('click', () => {
+        gameSelectionPanel.classList.remove('active');
+        tictactoeModal.classList.add('active');
+        resetTicTacToe();
+      });
+
+      function initTicTacToeBoard() {
+        tictactoeBoard.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+          const cell = document.createElement('div');
+          cell.classList.add('tictactoe-cell');
+          cell.dataset.index = i;
+          cell.addEventListener('click', () => handleCellClick(i));
+          tictactoeBoard.appendChild(cell);
+        }
+      }
+
+      function handleCellClick(index) {
+        try {
+          if (board[index] !== '' || !gameActive) return;
+
+          board[index] = 'X';
+          updateTicTacToeBoard();
+
+          if (checkWin('X')) {
+            playerScore++;
+            tictactoeScoreDisplay.textContent = 'Player: ' + playerScore + ' | Bot: ' + botScore;
+            gameActive = false;
+            setTimeout(() => alert('You win!'), 50);
+            return;
+          }
+          if (board.every(cell => cell !== '')) {
+            gameActive = false;
+            setTimeout(() => alert('Draw!'), 50);
+            return;
+          }
+          botMove();
+        } catch (err) {
+          console.error('Tic Tac Toe error during cell click:', err);
+        }
+      }
+
+      function botMove() {
+        const emptyCells = board
+          .map((cell, index) => cell === '' ? index : null)
+          .filter(index => index !== null);
+
+        if (emptyCells.length === 0 || !gameActive) return;
+
         const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
         board[randomIndex] = 'O';
         updateTicTacToeBoard();
+
         if (checkWin('O')) {
           botScore++;
-          tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
-          alert('Bot wins!');
+          tictactoeScoreDisplay.textContent = 'Player: ' + playerScore + ' | Bot: ' + botScore;
           gameActive = false;
+          setTimeout(() => alert('Bot wins!'), 50);
         } else if (board.every(cell => cell !== '')) {
-          alert('Draw!');
           gameActive = false;
+          setTimeout(() => alert('Draw!'), 50);
         }
       }
-    }
 
-    function checkWin(player) {
-      const winConditions = [
-        [0, 1, 2], [3, 4, 5], [6, 7, 8],
-        [0, 3, 6], [1, 4, 7], [2, 5, 8],
-        [0, 4, 8], [2, 4, 6]
-      ];
-      return winConditions.some(condition =>
-        condition.every(index => board[index] === player)
-      );
-    }
+      function checkWin(player) {
+        const winConditions = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ];
+        return winConditions.some(condition =>
+          condition.every(index => board[index] === player)
+        );
+      }
 
-    function updateTicTacToeBoard() {
-      const cells = tictactoeBoard.querySelectorAll('.tictactoe-cell');
-      cells.forEach((cell, index) => {
-        cell.textContent = board[index];
-        if (board[index] !== '') {
-          cell.classList.add('disabled');
-        } else {
-          cell.classList.remove('disabled');
+      function updateTicTacToeBoard() {
+        const cells = tictactoeBoard.querySelectorAll('.tictactoe-cell');
+        if (cells.length === 0) {
+          console.warn('updateTicTacToeBoard: no cells found — board may not be initialized');
+          return;
         }
-      });
-    }
+        cells.forEach((cell, index) => {
+          cell.textContent = board[index];
+          if (board[index] !== '') {
+            cell.classList.add('disabled');
+          } else {
+            cell.classList.remove('disabled');
+          }
+        });
+      }
 
-    function resetTicTacToe() {
-      board = ['', '', '', '', '', '', '', '', ''];
-      gameActive = true;
-      updateTicTacToeBoard();
-    }
+      function resetTicTacToe() {
+        board = ['', '', '', '', '', '', '', '', ''];
+        gameActive = true;
+        updateTicTacToeBoard();
+      }
 
-    tictactoeResetBtn.addEventListener('click', resetTicTacToe);
+      tictactoeResetBtn.addEventListener('click', resetTicTacToe);
 
-    initTicTacToeBoard();
-    tictactoeScoreDisplay.textContent = `Player: ${playerScore} | Bot: ${botScore}`;
+      initTicTacToeBoard();
+      tictactoeScoreDisplay.textContent = 'Player: ' + playerScore + ' | Bot: ' + botScore;
+    })();
   </script>
 </body>
 </html>
